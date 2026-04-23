@@ -1,218 +1,132 @@
 from tkinter import *
 from PIL import Image, ImageTk
 from course import CourseClass
-from student import Student
-from result import resultClass
-from report import reportClass
+from student import StudentClass
+from test import TestClass
+from view_test import ViewTestClass
+from attendance import AttendanceClass
+from view_attendance import ViewAttendanceClass
+from course_status import StudentCourseSystem
+from result import ResultClass
 from tkinter import messagebox
-import sqlite3
 
 
 class ProjectStudent:
-    def __init__(self, root):
+
+    def __init__(self, root, login_obj):
         self.root = root
-        self.root.title("Student Result Management System")
+        self.login_obj = login_obj
+
+        self.root.title("Student Management Dashboard")
         self.root.geometry("1350x700+0+0")
         self.root.config(bg="white")
 
-        self.after_id = None
+        title = Label(self.root, text="Student Management Dashboard",
+                      font=("goudy old style", 30, "bold"),
+                      bg="#033054", fg="white")
+        title.pack(fill=X)
 
-        # ===== Logo =====
-        self.logo_dash = ImageTk.PhotoImage(file="images/logo_p.png")
+        # Background
+        width = self.root.winfo_screenwidth()
+        height = self.root.winfo_screenheight()
 
-        title = Label(
-            self.root,
-            text=" Student Result Management System ",
-            padx=10,
-            compound=LEFT,
-            image=self.logo_dash,
-            font=("goudy old style", 20, "bold"),
-            bg="#033054",
-            fg="white"
-        )
-        title.place(x=0, y=0, relwidth=1, height=50)
-
-        # ===== Menu Frame =====
-        M_Frame = LabelFrame(
-            self.root,
-            text="Menus",
-            font=("times new roman", 15),
-            bg="white"
-        )
-        M_Frame.place(x=10, y=70, width=1340, height=80)
-
-        Button(
-            M_Frame, text="Course",
-            font=("goudy old style", 15, "bold"),
-            bg="#0b5377", fg="white",
-            cursor="hand2",
-            command=self.add_course
-        ).place(x=20, y=5, width=200, height=40)
-
-        Button(
-            M_Frame, text="Student",
-            font=("goudy old style", 15, "bold"),
-            bg="#0b5377", fg="white",
-            cursor="hand2",
-            command=self.add_student
-        ).place(x=240, y=5, width=200, height=40)
-
-        Button(
-            M_Frame, text="Result",
-            font=("goudy old style", 15, "bold"),
-            bg="#0b5377", fg="white",
-            cursor="hand2",
-            command=self.add_result
-        ).place(x=460, y=5, width=200, height=40)
-
-        Button(
-            M_Frame, text="View Result",
-            font=("goudy old style", 15, "bold"),
-            bg="#0b5377", fg="white",
-            cursor="hand2",
-            command=self.add_report
-        ).place(x=680, y=5, width=200, height=40)
-
-        Button(
-            M_Frame, text="Logout",
-            font=("goudy old style", 15, "bold"),
-            bg="#0b5377", fg="white",
-            cursor="hand2",
-            command=self.logout
-        ).place(x=900, y=5, width=200, height=40)
-
-        Button(
-            M_Frame, text="Exit",
-            font=("goudy old style", 15, "bold"),
-            bg="#0b5377", fg="white",
-            cursor="hand2",
-            command=self.exit_
-        ).place(x=1120, y=5, width=200, height=40)
-
-        # ===== Background Image =====
-        self.bg_img = Image.open("images/bg.png")
-        self.bg_img = self.bg_img.resize((920, 350), Image.LANCZOS)
-        self.bg_img = ImageTk.PhotoImage(self.bg_img)
-
-        Label(self.root, image=self.bg_img).place(x=400, y=180, width=920, height=350)
-
-        # ===== Dashboard Labels =====
-        self.lbl_course = Label(
-            self.root,
-            text="Total Courses\n[0]",
-            font=("goudy old style", 20),
-            bd=10,
-            relief=RIDGE,
-            bg="#e43b06",
-            fg="white"
-        )
-        self.lbl_course.place(x=400, y=530, width=300, height=90)
-
-        self.lbl_student = Label(
-            self.root,
-            text="Total Students\n[0]",
-            font=("goudy old style", 20),
-            bd=10,
-            relief=RIDGE,
-            bg="#0676ad",
-            fg="white"
-        )
-        self.lbl_student.place(x=710, y=530, width=300, height=90)
-
-        self.lbl_result = Label(
-            self.root,
-            text="Total Results\n[0]",
-            font=("goudy old style", 20),
-            bd=10,
-            relief=RIDGE,
-            bg="#038074",
-            fg="white"
-        )
-        self.lbl_result.place(x=1020, y=530, width=300, height=90)
-
-        # ===== Footer =====
-        footer = Label(
-            self.root,
-            text="SRMS - Student Result Management System\nContact us for any Technical Issue",
-            font=("goudy old style", 12),
-            bg="#262626",
-            fg="white"
-        )
-        footer.pack(side=BOTTOM, fill=X)
-
-        # Start updating dashboard
-        self.update_details()
-
-    # ===== Update Dashboard =====
-    def update_details(self):
         try:
-            con = sqlite3.connect("projectstudent.db")
-            cur = con.cursor()
-
-            cur.execute("SELECT * FROM course")
-            course = cur.fetchall()
-            self.lbl_course.config(text=f"Total Courses\n[{len(course)}]")
-
-            cur.execute("SELECT * FROM student")
-            student = cur.fetchall()
-            self.lbl_student.config(text=f"Total Students\n[{len(student)}]")
-
-            cur.execute("SELECT * FROM result")
-            result = cur.fetchall()
-            self.lbl_result.config(text=f"Total Results\n[{len(result)}]")
-
-            con.close()
-
-            # schedule next update
-            self.after_id = self.root.after(2000, self.update_details)
-
+            img = Image.open("image/bg2.png")
+            img = img.resize((width, height), Image.LANCZOS)
+            self.bg = ImageTk.PhotoImage(img)
+            Label(self.root, image=self.bg).place(x=0, y=0, relwidth=1, relheight=1)
         except:
-            pass
+            self.root.config(bg="lightgrey")
 
-    # ===== Menu Functions =====
+        # Buttons
+        Button(self.root, text="Course", command=self.add_course,
+               font=("goudy old style", 15, "bold"),
+               bg="#0b5377", fg="white").place(x=50, y=120, width=180, height=40)
+
+        Button(self.root, text="Student", command=self.add_student,
+               font=("goudy old style", 15, "bold"),
+               bg="#0b5377", fg="white").place(x=250, y=120, width=180, height=40)
+
+        Button(self.root, text="Test", command=self.add_test,
+               font=("goudy old style", 15, "bold"),
+               bg="#0b5377", fg="white").place(x=450, y=120, width=180, height=40)
+
+        Button(self.root, text="View Test", command=self.view_test,
+               font=("goudy old style", 15, "bold"),
+               bg="#e67e22", fg="white").place(x=650, y=120, width=180, height=40)
+
+        Button(self.root, text="Attendance", command=self.add_attendance,
+               font=("goudy old style", 15, "bold"),
+               bg="#0b5377", fg="white").place(x=250, y=200, width=180, height=40)
+
+        Button(self.root, text="View Attendance", command=self.view_attendance,
+               font=("goudy old style", 15, "bold"),
+               bg="#e67e22", fg="white").place(x=450, y=200, width=180, height=40)
+
+        Button(self.root, text="Result", command=self.add_result,
+               font=("goudy old style", 15, "bold"),
+               bg="#0b5377", fg="white").place(x=350, y=280, width=180, height=40)
+
+        Button(self.root, text="Logout", command=self.logout,
+               font=("goudy old style", 15, "bold"),
+               bg="orange", fg="white").place(x=50, y=400, width=120, height=40)
+
+        Button(self.root, text="Exit", command=self.exit_app,
+               font=("goudy old style", 15, "bold"),
+               bg="red", fg="white").place(x=650, y=400, width=120, height=40)
+        
+        btn_course_status = Button(self.root, text="Course Status",
+                          command=self.course_status,
+                          font=("goudy old style", 15, "bold"),
+                          bg="#6a0dad", fg="white",
+                          cursor="hand2")
+
+        btn_course_status.place(x=350, y=350, width=180, height=40)
+
+    # Functions
     def add_course(self):
-        new_win = Toplevel(self.root)
-        CourseClass(new_win)
+        new = Toplevel(self.root)
+        CourseClass(new)
 
     def add_student(self):
-        new_win = Toplevel(self.root)
-        Student(new_win)
+        new = Toplevel(self.root)
+        StudentClass(new)
+
+    def add_test(self):
+        new = Toplevel(self.root)
+        TestClass(new)
+
+    def view_test(self):
+        new = Toplevel(self.root)
+        ViewTestClass(new)
+
+    def add_attendance(self):
+        new = Toplevel(self.root)
+        AttendanceClass(new)
+
+    def view_attendance(self):
+        new = Toplevel(self.root)
+        ViewAttendanceClass(new)
 
     def add_result(self):
-        new_win = Toplevel(self.root)
-        resultClass(new_win)
+        new = Toplevel(self.root)
+        ResultClass(new)
 
-    def add_report(self):
-        new_win = Toplevel(self.root)
-        reportClass(new_win)
-
-    # ===== Logout =====
+    # ✅ Logout with clear fields
     def logout(self):
-        op = messagebox.askyesno("Confirm", "Do you really want to logout?", parent=self.root)
+        op = messagebox.askyesno("Logout", "Do you really want to logout?")
         if op:
-            try:
-                if self.after_id:
-                    self.root.after_cancel(self.after_id)
-            except:
-                pass
             self.root.destroy()
-            import login
-            login.main()
+            self.login_obj.clear_fields()
+            self.login_obj.root.deiconify()
 
-    # ===== Exit =====
-    def exit_(self):
-        op = messagebox.askyesno("Confirm", "Do you really want to exit?", parent=self.root)
+    # ✅ Exit app
+    def exit_app(self):
+        op = messagebox.askyesno("Confirm Exit", "Do you really want to exit?")
         if op:
-            try:
-                if self.after_id:
-                    self.root.after_cancel(self.after_id)
-            except:
-                pass
+            self.root.quit()
             self.root.destroy()
 
-
-# ===== Run =====
-if __name__ == "__main__":
-    root = Tk()
-    obj = ProjectStudent(root)
-    root.mainloop()
+    def course_status(self):
+        new_win = Toplevel(self.root)   # create new window
+        self.new_obj = StudentCourseSystem(new_win)

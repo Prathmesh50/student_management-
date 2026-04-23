@@ -8,8 +8,7 @@ def create_db():
     cur.execute("CREATE TABLE IF NOT EXISTS student (roll INTEGER PRIMARY KEY AUTOINCREMENT,name text,email text,gender text,dob text,contact text,admission text,course text,state text,city text,pin text,address text)")
     con.commit()
 
-    cur.execute("CREATE TABLE IF NOT EXISTS result (rid INTEGER PRIMARY KEY AUTOINCREMENT, roll text, name text, course text, marks_ob text, full_marks test, per test)")
-    con.commit()
+    cur.execute("CREATE TABLE IF NOT EXISTS result(student TEXT,course TEXT,sem TEXT,marks INTEGER,result TEXT)")
     
     cur.execute("CREATE TABLE IF NOT EXISTS employee (eid INTEGER PRIMARY KEY AUTOINCREMENT, f_name text,l_name text,contact text,email text,question text,answer text,password text)")
     con.commit()

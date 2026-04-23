@@ -41,7 +41,7 @@ class CourseClass:
 
         self.var_search=StringVar()
         lbl_search_courseName=Label(self.root,text="Course Name",font=("goudy old style",15,'bold'),bg='white').place(x=720,y=60)
-        txt_search_courseName=Entry(self.root,textvariable=self.var_course,font=("goudy old style",15,'bold'),bg='lightyellow').place(x=870,y=60,width=180)
+        txt_search_courseName=Entry(self.root,textvariable=self.var_search,font=("goudy old style",15,'bold'),bg='lightyellow').place(x=870,y=60,width=180)
         btn_search=Button(self.root,text='Search',font=("goudy old style",15,"bold"),bg="#03a9f4",fg="white",cursor="hand2",command=self.search).place(x=1070,y=60,width=120,height=28)
 
         self.C_Frame=Frame(self.root,bd=2,relief=RIDGE)
@@ -116,32 +116,43 @@ class CourseClass:
         self.txt_description.insert(END,row[4])
 
     def add(self):
-        con=sqlite3.connect(database="projectstudent.db")
+        con=sqlite3.connect(database="projectStudent.db")
         cur=con.cursor()
         try:
+            # ✅ CREATE TABLE
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS course(
+            cid INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            duration TEXT,
+            charges TEXT,
+            description TEXT
+            )
+            """)
+
             if self.var_course.get()=="":
-                messagebox.showerror("Error","Course Name should be required", parent=self.root)
+                messagebox.showerror("Error","Course Name required", parent=self.root)
             else:
                 cur.execute("select * from course where name=?",(self.var_course.get(),))
                 row=cur.fetchone()
                 if row!=None:
-                    messagebox.showerror("Error","Course Name already present", parent=self.root)
+                    messagebox.showerror("Error","Course already exists", parent=self.root)
                 else:
-                    cur.execute("insert into course (name,duration,charges,description) values(?,?,?,?)",(
+                    cur.execute("insert into course(name,duration,charges,description) values(?,?,?,?)",(
                         self.var_course.get(),
                         self.var_duration.get(),
                         self.var_charges.get(),
                         self.txt_description.get("1.0",END)
                     ))
                     con.commit()
-                    messagebox.showinfo("Success","Course Added Successfully",parent=self.root)
+                    messagebox.showinfo("Success","Course Added")
                     self.show()
 
         except Exception as ex:
-            messagebox.showerror("Error",f"Error due to {str(ex)}")
+            messagebox.showerror("Error",str(ex))
  
     def update(self):
-        con=sqlite3.connect(database="projectstudent.db")
+        con=sqlite3.connect(database="projectStudent.db")
         cur=con.cursor()
         try:
             if self.var_course.get()=="":
@@ -165,7 +176,7 @@ class CourseClass:
         except Exception as ex:
             messagebox.showerror("Error",f"Error due to {str(ex)}")
     def show(self):
-        con=sqlite3.connect(database="projectstudent.db")
+        con=sqlite3.connect(database="projectStudent.db")
         cur=con.cursor()
         try:
             cur.execute("select * from course")
@@ -177,7 +188,7 @@ class CourseClass:
             messagebox.showerror("Error",f"Error due to {str(ex)}")
 
     def search(self):
-        con=sqlite3.connect(database="projectstudent.db")
+        con=sqlite3.connect(database="projectStudent.db")
         cur=con.cursor()
         try:
             cur.execute(f"select * from course where name LIKE '%{self.var_course.get()}%'")

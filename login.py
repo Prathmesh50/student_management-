@@ -1,7 +1,7 @@
 from tkinter import *
+from tkinter import ttk, messagebox
 from PIL import Image, ImageTk
 import pymysql
-from tkinter import messagebox
 
 
 class Login_window:
@@ -9,6 +9,7 @@ class Login_window:
         self.root = root
         self.root.title("Login System")
         self.root.state("zoomed")
+        self.root.geometry("1350x700+0+0")
         self.root.config(bg="white")
 
         width = self.root.winfo_screenwidth()
@@ -25,7 +26,7 @@ class Login_window:
 
         # Login Frame
         login_frame = Frame(self.root, bg="#04111c")
-        login_frame.place(x=500, y=200, width=400, height=400)
+        login_frame.place(x=500, y=200, width=400, height=450)
 
         Label(login_frame, text="LOGIN HERE",
               font=("times new roman", 30, "bold"),
@@ -51,30 +52,22 @@ class Login_window:
         Button(login_frame, text="Login",
                command=self.login,
                font=("times new roman", 18, "bold"),
-               bg="#B00857", fg="white").place(x=40, y=300, width=140)
+               bg="#B00857", fg="white").place(x=40, y=280, width=140)
 
         # Register Button
         Button(login_frame, text="Register",
-               command=self.register_window,
-               font=("times new roman", 18, "bold"),
-               bg="#08A3D2", fg="white").place(x=220, y=300, width=140)
+               command=self.open_register,
+               font=("times new roman", 14, "bold"),
+               bg="green", fg="white").place(x=200, y=280, width=160)
 
         # Forgot Password
         Button(login_frame, text="Forgot Password?",
-               command=self.forget_password_window,
-               font=("times new roman", 12, "underline"),
-               bg="#04111c", fg="#00d4ff",
-               bd=0).place(x=230, y=350)
+               command=self.forgot_password,
+               font=("times new roman", 12, "bold"),
+               bg="#04111c", fg="#00d4ff", bd=0).place(x=120, y=340)
 
-    # Register Page
-    def register_window(self):
-        self.root.destroy()
-        import register
-        register.main()
-
-    # Login Function
+    # ================= LOGIN =================
     def login(self):
-
         if self.txt_email.get() == "" or self.txt_pass.get() == "":
             messagebox.showerror("Error", "All fields required", parent=self.root)
             return
@@ -90,128 +83,92 @@ class Login_window:
 
             if row is None:
                 messagebox.showerror("Error", "Invalid Email or Password", parent=self.root)
-
             else:
                 messagebox.showinfo("Success", "Login Successful", parent=self.root)
 
-                self.root.destroy()
-
+                # ✅ OPEN DASHBOARD (FIXED)
+                self.root.withdraw()
                 import dashboard
-                root = Tk()
-                dashboard.ProjectStudent(root)
-                root.mainloop()
+                self.new_win = Toplevel(self.root)
+                dashboard.ProjectStudent(self.new_win, self)
 
             con.close()
-
-        except Exception as es:
-            messagebox.showerror("Error", f"{str(es)}", parent=self.root)
-
-    # Forgot Password Window
-    def forget_password_window(self):
-
-        if self.txt_email.get() == "":
-            messagebox.showerror("Error", "Enter Email First", parent=self.root)
-            return
-
-        try:
-            con = pymysql.connect(host="localhost", user="root", password="", database="employee")
-            cur = con.cursor()
-
-            cur.execute("SELECT question FROM employee WHERE email=%s",
-                        (self.txt_email.get(),))
-
-            row = cur.fetchone()
-
-            if row is None:
-                messagebox.showerror("Error", "Invalid Email Address", parent=self.root)
-                return
-
-            con.close()
-
-            self.root2 = Toplevel(self.root)
-            self.root2.title("Reset Password")
-            self.root2.geometry("350x450+500+200")
-            self.root2.config(bg="white")
-
-            self.root2.focus_force()
-            self.root2.grab_set()
-
-            Label(self.root2, text="Reset Password",
-                  font=("times new roman", 20, "bold"),
-                  bg="white", fg="red").pack(pady=15)
-
-            Label(self.root2, text="Security Question",
-                  font=("times new roman", 15),
-                  bg="white").pack(pady=10)
-
-            self.lbl_question = Label(self.root2,
-                                      text=row[0],
-                                      font=("times new roman", 14),
-                                      bg="lightgrey",
-                                      width=25)
-            self.lbl_question.pack(pady=10)
-
-            Label(self.root2, text="Answer",
-                  font=("times new roman", 15),
-                  bg="white").pack(pady=10)
-
-            self.txt_answer = Entry(self.root2, font=("times new roman", 15))
-            self.txt_answer.pack(pady=10)
-
-            Label(self.root2, text="New Password",
-                  font=("times new roman", 15),
-                  bg="white").pack(pady=10)
-
-            self.txt_new_pass = Entry(self.root2, font=("times new roman", 15))
-            self.txt_new_pass.pack(pady=10)
-
-            Button(self.root2, text="Reset",
-                   command=self.reset_password,
-                   bg="green", fg="white",
-                   font=("times new roman", 15, "bold")).pack(pady=30)
 
         except Exception as es:
             messagebox.showerror("Error", str(es), parent=self.root)
 
-    # Reset Password
-    def reset_password(self):
+    # ================= REGISTER =================
+    def open_register(self):
+        try:
+            import register
+            self.new_win = Toplevel(self.root)
+            register.Register(self.new_win)
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
 
-        if self.txt_answer.get() == "" or self.txt_new_pass.get() == "":
-            messagebox.showerror("Error", "All fields required", parent=self.root2)
+    # ================= FORGOT PASSWORD =================
+    def forgot_password(self):
+        if self.txt_email.get() == "":
+            messagebox.showerror("Error", "Enter Email First", parent=self.root)
             return
 
+        self.win = Toplevel(self.root)
+        self.win.title("Reset Password")
+        self.win.geometry("400x350+500+200")
+
+        Label(self.win, text="Reset Password",
+              font=("times new roman", 20, "bold")).pack(pady=20)
+
+        Label(self.win, text="Security Question").pack()
+        self.cmb_quest = ttk.Combobox(self.win, state='readonly')
+        self.cmb_quest['values'] = ("Select", "Your First Pet Name",
+                                   "Your Birth Place", "Your Best Friend Name")
+        self.cmb_quest.current(0)
+        self.cmb_quest.pack(pady=5)
+
+        Label(self.win, text="Answer").pack()
+        self.txt_answer = Entry(self.win)
+        self.txt_answer.pack(pady=5)
+
+        Label(self.win, text="New Password").pack()
+        self.txt_newpass = Entry(self.win, show="*")
+        self.txt_newpass.pack(pady=5)
+
+        Button(self.win, text="Reset", bg="green", fg="white",
+               command=self.reset_password).pack(pady=20)
+
+    def reset_password(self):
         try:
             con = pymysql.connect(host="localhost", user="root", password="", database="employee")
             cur = con.cursor()
 
-            cur.execute("SELECT * FROM employee WHERE email=%s AND answer=%s",
-                        (self.txt_email.get(), self.txt_answer.get()))
+            cur.execute("SELECT * FROM employee WHERE email=%s AND question=%s AND answer=%s",
+                        (self.txt_email.get(), self.cmb_quest.get(), self.txt_answer.get()))
 
             row = cur.fetchone()
 
             if row is None:
-                messagebox.showerror("Error", "Incorrect Answer", parent=self.root2)
-
+                messagebox.showerror("Error", "Invalid Details", parent=self.win)
             else:
                 cur.execute("UPDATE employee SET password=%s WHERE email=%s",
-                            (self.txt_new_pass.get(), self.txt_email.get()))
-
+                            (self.txt_newpass.get(), self.txt_email.get()))
                 con.commit()
-
-                messagebox.showinfo("Success", "Password Reset Successfully", parent=self.root2)
-                self.root2.destroy()
+                messagebox.showinfo("Success", "Password Reset Successful", parent=self.win)
+                self.win.destroy()
 
             con.close()
 
         except Exception as es:
-            messagebox.showerror("Error", str(es), parent=self.root2)
+            messagebox.showerror("Error", str(es), parent=self.win)
+
+    # ================= CLEAR =================
+    def clear_fields(self):
+        self.txt_email.delete(0, END)
+        self.txt_pass.delete(0, END)
 
 
-def main():
+# ================= MAIN =================
+if __name__ == "__main__":
     root = Tk()
     obj = Login_window(root)
     root.mainloop()
-
-
-if __name__ == "__main__":
-    main()
